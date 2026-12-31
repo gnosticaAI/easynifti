@@ -1,9 +1,9 @@
-import { ExternalLink, FolderOutput, Pause, Play, X } from "lucide-react";
-import { useTranslation } from "react-i18next";
 import { isTauriRuntime, openOutputFolder } from "@/adapters/filesystem/bridge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAppStore } from "@/stores/appStore";
+import { ExternalLink, FolderOutput, Pause, Play, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export function FooterActionBar() {
   const { t } = useTranslation();
@@ -48,8 +48,7 @@ export function FooterActionBar() {
               htmlFor="output-folder-display"
               className="text-xs font-semibold text-[var(--text-secondary)]"
             >
-              {t("footer.outputFolderLabel")}{" "}
-              <span className="text-[var(--status-danger)]">*</span>
+              {t("footer.outputFolderLabel")} <span className="text-[var(--status-danger)]">*</span>
             </label>
             <Button
               variant="ghost"

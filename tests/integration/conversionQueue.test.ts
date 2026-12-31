@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
 import type { ConversionEngine } from "@/adapters/dcm2niix/engine";
 import { PauseController, runSequentialConversionBatch } from "@/core/queue/conversionQueue";
+import { describe, expect, it } from "vitest";
 import { buildSyntheticDicom, buildSyntheticNifti1 } from "../fixtures/syntheticDicom";
 
 describe("sequential async conversion queue", () => {

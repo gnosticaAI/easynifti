@@ -1,6 +1,13 @@
-import { X } from "lucide-react";
-import { type CSSProperties, type ReactNode, useEffect, useId, useLayoutEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { X } from "lucide-react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+} from "react";
 
 export type DialogSize = "sm" | "md" | "lg" | "xl";
 
@@ -120,14 +127,15 @@ export function ModalDialog({
       <div className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] px-6 py-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 id={titleId} className="truncate text-base font-semibold text-[var(--text-primary)]">
+            <h1
+              id={titleId}
+              className="truncate text-base font-semibold text-[var(--text-primary)]"
+            >
               {title}
             </h1>
             {headerActions && <div className="flex items-center gap-1.5">{headerActions}</div>}
           </div>
-          {subtitle && (
-            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{subtitle}</p>
-          )}
+          {subtitle && <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{subtitle}</p>}
         </div>
         {dismissible && (
           <Button

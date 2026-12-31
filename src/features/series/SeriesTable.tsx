@@ -1,3 +1,10 @@
+import { isTauriRuntime, revealItemInFolder } from "@/adapters/filesystem/bridge";
+import { ModalDialog } from "@/components/ModalDialog";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import type { DicomSeriesItem } from "@/core/dicom/types";
+import { useAppStore } from "@/stores/appStore";
 import {
   AlertCircle,
   AlertTriangle,
@@ -12,13 +19,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { isTauriRuntime, revealItemInFolder } from "@/adapters/filesystem/bridge";
-import { ModalDialog } from "@/components/ModalDialog";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import type { DicomSeriesItem } from "@/core/dicom/types";
-import { useAppStore } from "@/stores/appStore";
 
 function buildSubline(
   item: DicomSeriesItem,

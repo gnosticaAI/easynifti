@@ -1,9 +1,7 @@
-import { gzipSync } from "fflate";
-import { create } from "zustand";
 import { defaultConversionEngine } from "@/adapters/dcm2niix/engine";
 import {
-  clearSessionSources,
   DEFAULT_SETTINGS,
+  clearSessionSources,
   isTauriRuntime,
   loadAppSettings,
   pickDicomFiles,
@@ -43,6 +41,8 @@ import {
   PauseController,
   runSequentialConversionBatch,
 } from "@/core/queue/conversionQueue";
+import { gzipSync } from "fflate";
+import { create } from "zustand";
 
 export interface ErrorLogEntry {
   id: string;
@@ -166,7 +166,7 @@ function recomputeSuggestedNames(
 
   const deduped = deduplicateBatchStems(rawSuggested);
   return series.map((item, i) => {
-    const nextSuggested = deduped[i]!;
+    const nextSuggested = deduped[i] ?? item.suggestedName;
     return {
       ...item,
       suggestedName: nextSuggested,
@@ -487,9 +487,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   resetSeriesName: (seriesId) => {
     set((state) => ({
       series: state.series.map((s) =>
-        s.id === seriesId
-          ? { ...s, outputName: s.suggestedName, isCustomName: false }
-          : s,
+        s.id === seriesId ? { ...s, outputName: s.suggestedName, isCustomName: false } : s,
       ),
     }));
   },
@@ -532,7 +530,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
     const jobs = targets.map((t, i) => ({
       seriesId: t.id,
-      outputStem: uniqueStems[i]!,
+      outputStem: uniqueStems[i] ?? sanitizeFilenameStem(t.outputName || t.suggestedName),
       files: t.files,
     }));
 
@@ -567,10 +565,8 @@ export const useAppStore = create<AppState>((set, get) => ({
                   ...s,
                   status: patch.status,
                   progress: patch.progress !== undefined ? patch.progress : s.progress,
-                  errorMessage:
-                    "errorMessage" in patch ? patch.errorMessage : s.errorMessage,
-                  sanitizedLog:
-                    "sanitizedLog" in patch ? patch.sanitizedLog : s.sanitizedLog,
+                  errorMessage: "errorMessage" in patch ? patch.errorMessage : s.errorMessage,
+                  sanitizedLog: "sanitizedLog" in patch ? patch.sanitizedLog : s.sanitizedLog,
                   artifacts: patch.artifacts !== undefined ? patch.artifacts : s.artifacts,
                 }
               : s,
@@ -609,7 +605,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   resumeConversion: () => {
     const pauseCtrl = get().activePauseController;
-    if (pauseCtrl && pauseCtrl.isPaused) {
+    if (pauseCtrl?.isPaused) {
       pauseCtrl.resume();
       set({ isPaused: false });
     }

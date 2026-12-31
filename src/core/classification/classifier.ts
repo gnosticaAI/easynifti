@@ -6,7 +6,11 @@ interface RegionRule {
 }
 
 const REGION_RULES: RegionRule[] = [
-  { label: "Brain", pattern: /\b(BRAIN|HEAD|CRANI|CEREBR|NEURO|ENCEPH|HIPPO|SELLA|PITUITARY|ORBIT|IAC|MRA.?BRAIN|TOF)\b/i },
+  {
+    label: "Brain",
+    pattern:
+      /\b(BRAIN|HEAD|CRANI|CEREBR|NEURO|ENCEPH|HIPPO|SELLA|PITUITARY|ORBIT|IAC|MRA.?BRAIN|TOF)\b/i,
+  },
   { label: "Cervical", pattern: /\b(C[\s_-]?SPINE|CERVICAL|CSPIN)\b/i },
   { label: "Thoracic", pattern: /\b(T[\s_-]?SPINE|THORACIC|TSPIN)\b/i },
   { label: "Lumbar", pattern: /\b(L[\s_-]?SPINE|LUMBAR|LSPIN)\b/i },
@@ -30,12 +34,18 @@ function normalizeTokens(text: string): string {
   return text.replace(/[_\-/.]+/g, " ").trim();
 }
 
-function inferRegion(summary: ParsedDicomSummary): { region: string | null; evidence: string | null } {
+function inferRegion(summary: ParsedDicomSummary): {
+  region: string | null;
+  evidence: string | null;
+} {
   const bodyPart = normalizeTokens(summary.bodyPartExamined);
   if (bodyPart) {
     for (const rule of REGION_RULES) {
       if (rule.pattern.test(bodyPart)) {
-        return { region: rule.label, evidence: `BodyPartExamined:${summary.bodyPartExamined.trim()}` };
+        return {
+          region: rule.label,
+          evidence: `BodyPartExamined:${summary.bodyPartExamined.trim()}`,
+        };
       }
     }
   }
@@ -79,12 +89,7 @@ function classifyMRSequence(summary: ParsedDicomSummary): {
   evidence: string[];
 } {
   const text = normalizeTokens(
-    [
-      summary.seriesDescription,
-      summary.protocolName,
-      summary.sequenceName,
-      summary.imageType,
-    ]
+    [summary.seriesDescription, summary.protocolName, summary.sequenceName, summary.imageType]
       .filter(Boolean)
       .join(" "),
   );
@@ -104,9 +109,7 @@ function classifyMRSequence(summary: ParsedDicomSummary): {
   }
 
   // 3. DWI / DTI
-  if (
-    /\b(DWI|DIFF|DIFFUSION|DTI|TRACEW?|B0|B1000|B800|EP2D[\s_-]?DIFF|RESOLVE)\b/i.test(upper)
-  ) {
+  if (/\b(DWI|DIFF|DIFFUSION|DTI|TRACEW?|B0|B1000|B800|EP2D[\s_-]?DIFF|RESOLVE)\b/i.test(upper)) {
     evidence.push("Pattern:DWI");
     return { label: "DWI", evidence };
   }
@@ -140,9 +143,8 @@ function classifyMRSequence(summary: ParsedDicomSummary): {
     /\b(T1|T1W|MPRAGE|MP[\s_-]?RAGE|MP2RAGE|BRAVO|FSPGR|SPGR|TFE|VIBE|LAVA|THRIVE|FLASH)\b/i.test(
       upper,
     );
-  const hasT2Hint = /\b(T2|T2W|SPACE|CUBE|VISTA|HASTE|SSFSE|FRFSE|FIESTA|CISS|BLADE|PROPELLER)\b/i.test(
-    upper,
-  );
+  const hasT2Hint =
+    /\b(T2|T2W|SPACE|CUBE|VISTA|HASTE|SSFSE|FRFSE|FIESTA|CISS|BLADE|PROPELLER)\b/i.test(upper);
 
   if (hasT1Hint && !hasT2Hint) {
     evidence.push("Pattern:T1");

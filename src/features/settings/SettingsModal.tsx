@@ -1,10 +1,7 @@
-import { CheckCircle2, ExternalLink, Loader2, RefreshCw } from "lucide-react";
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
 import {
+  type UpdateCheckResponse,
   checkForAppUpdates,
   openExternalUrl,
-  type UpdateCheckResponse,
 } from "@/adapters/filesystem/bridge";
 import gnosticaLogoAnimated from "@/assets/gnostica-logo-animated.svg";
 import { ModalDialog } from "@/components/ModalDialog";
@@ -19,13 +16,19 @@ import {
 } from "@/core/config";
 import type { AppLanguage, ThemePreference } from "@/core/dicom/types";
 import { useAppStore } from "@/stores/appStore";
+import { CheckCircle2, ExternalLink, Loader2, RefreshCw } from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const CREDITS = [
   { name: "dcm2niix (@niivue/dcm2niix)", license: "BSD-2-Clause" },
   { name: "NiiVue (@niivue/niivue)", license: "BSD-2-Clause" },
   { name: "dicom-parser", license: "MIT" },
   { name: "Tauri 2", license: "MIT / Apache-2.0" },
-  { name: "React, Vite, Tailwind CSS, shadcn/ui, Zustand, i18next, fflate, Lucide", license: "MIT / ISC" },
+  {
+    name: "React, Vite, Tailwind CSS, shadcn/ui, Zustand, i18next, fflate, Lucide",
+    license: "MIT / ISC",
+  },
 ];
 
 export function SettingsModal() {
@@ -73,11 +76,8 @@ export function SettingsModal() {
             <span className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
               {t("settings.language")}
             </span>
-            <div
-              role="radiogroup"
-              aria-label={t("settings.language")}
-              className="grid grid-cols-2 gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-0.5"
-            >
+            <fieldset className="grid grid-cols-2 gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-0.5">
+              <legend className="visually-hidden">{t("settings.language")}</legend>
               {(
                 [
                   { id: "en", label: "English" },
@@ -89,8 +89,7 @@ export function SettingsModal() {
                   <button
                     key={opt.id}
                     type="button"
-                    role="radio"
-                    aria-checked={active}
+                    aria-pressed={active}
                     onClick={() => void setLanguage(opt.id)}
                     className={`cursor-pointer rounded-full py-1.5 text-xs font-semibold transition-colors ${
                       active
@@ -102,18 +101,15 @@ export function SettingsModal() {
                   </button>
                 );
               })}
-            </div>
+            </fieldset>
           </div>
 
           <div>
             <span className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
               {t("settings.theme")}
             </span>
-            <div
-              role="radiogroup"
-              aria-label={t("settings.theme")}
-              className="grid grid-cols-3 gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-0.5"
-            >
+            <fieldset className="grid grid-cols-3 gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-0.5">
+              <legend className="visually-hidden">{t("settings.theme")}</legend>
               {(
                 [
                   { id: "light", label: t("settings.themeLight") },
@@ -126,8 +122,7 @@ export function SettingsModal() {
                   <button
                     key={opt.id}
                     type="button"
-                    role="radio"
-                    aria-checked={active}
+                    aria-pressed={active}
                     onClick={() => void setTheme(opt.id)}
                     className={`cursor-pointer rounded-full py-1.5 text-xs font-semibold transition-colors ${
                       active
@@ -139,7 +134,7 @@ export function SettingsModal() {
                   </button>
                 );
               })}
-            </div>
+            </fieldset>
           </div>
         </section>
 
@@ -171,13 +166,13 @@ export function SettingsModal() {
           </div>
 
           {updateError && (
-            <p role="status" className="mt-3 text-xs font-medium text-[var(--status-warning)]">
+            <output className="mt-3 block text-xs font-medium text-[var(--status-warning)]">
               {updateError}
-            </p>
+            </output>
           )}
 
           {updateResult && (
-            <div role="status" className="mt-3 rounded-xl bg-[var(--surface-card)] p-3 text-xs">
+            <output className="mt-3 block rounded-xl bg-[var(--surface-card)] p-3 text-xs">
               {updateResult.hasUpdate ? (
                 <div className="space-y-2">
                   <p className="font-semibold text-[var(--brand-primary)]">
@@ -205,7 +200,7 @@ export function SettingsModal() {
                   {t("settings.upToDate", { version: updateResult.currentVersion })}
                 </p>
               )}
-            </div>
+            </output>
           )}
         </section>
 

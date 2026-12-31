@@ -1,10 +1,10 @@
-import { ShieldCheck } from "lucide-react";
-import { useId } from "react";
-import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import type { OutputFormat } from "@/core/dicom/types";
 import { useAppStore } from "@/stores/appStore";
+import { ShieldCheck } from "lucide-react";
+import { useId } from "react";
+import { useTranslation } from "react-i18next";
 
 export function ControlsBar() {
   const { t } = useTranslation();
@@ -81,19 +81,15 @@ export function ControlsBar() {
       {/* Output format segmented pill control (active = brand teal bg + crisp white text) */}
       <div className="flex items-center gap-2">
         <span className="sr-only">{t("controls.outputFormat")}</span>
-        <div
-          role="radiogroup"
-          aria-label={t("controls.outputFormat")}
-          className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-0.5"
-        >
+        <fieldset className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-0.5">
+          <legend className="visually-hidden">{t("controls.outputFormat")}</legend>
           {formats.map((fmt) => {
             const active = settings.outputFormat === fmt;
             return (
               <button
                 key={fmt}
                 type="button"
-                role="radio"
-                aria-checked={active}
+                aria-pressed={active}
                 disabled={isConverting}
                 onClick={() => void setOutputFormat(fmt)}
                 className={`min-h-7 cursor-pointer rounded-full px-3.5 py-1 font-mono text-xs font-semibold transition-colors disabled:opacity-50 ${
@@ -106,7 +102,7 @@ export function ControlsBar() {
               </button>
             );
           })}
-        </div>
+        </fieldset>
       </div>
     </div>
   );

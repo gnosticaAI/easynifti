@@ -1,7 +1,7 @@
-import { Slot } from "@radix-ui/react-slot";
-import { cva, type VariantProps } from "class-variance-authority";
-import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
+import { Slot } from "@radix-ui/react-slot";
+import { type VariantProps, cva } from "class-variance-authority";
+import type { ButtonHTMLAttributes } from "react";
 
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] disabled:pointer-events-none disabled:opacity-45 cursor-pointer select-none",
@@ -16,8 +16,7 @@ const buttonVariants = cva(
           "border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] hover:border-[var(--border-strong)]",
         ghost:
           "text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]",
-        destructive:
-          "bg-[var(--status-danger)] text-white shadow-xs hover:opacity-90",
+        destructive: "bg-[var(--status-danger)] text-white shadow-xs hover:opacity-90",
         brandSoft:
           "border border-[var(--brand-primary)]/35 bg-[var(--brand-soft)] text-[var(--brand-ink)] hover:bg-[var(--brand-primary)] hover:text-[var(--brand-on-primary)]",
       },

@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
 import { organizeDicomSeries } from "@/core/dicom/organizer";
 import { parseDicomFile } from "@/core/dicom/parser";
 import type { ParsedDicomSummary } from "@/core/dicom/types";
+import { describe, expect, it } from "vitest";
 import { buildSyntheticDicom } from "../fixtures/syntheticDicom";
 
 describe("DICOM parser and series organizer", () => {
@@ -30,15 +30,26 @@ describe("DICOM parser and series organizer", () => {
       includeAge: false,
     });
     expect(organized.series).toHaveLength(1);
-    const s = organized.series[0]!;
-    expect(s.suggestedName).toBe("SUB-001_MR_T1_3D_Brain_S004");
-    expect(s.suggestedName).not.toContain("SENSITIVE");
-    expect(s.suggestedName).not.toContain("HOSPITAL");
-    expect(s.suggestedName).not.toContain("Private");
+    const s = organized.series[0];
+    expect(s).toBeDefined();
+    expect(s?.suggestedName).toBe("SUB-001_MR_T1_3D_Brain_S004");
+    expect(s?.suggestedName).not.toContain("SENSITIVE");
+    expect(s?.suggestedName).not.toContain("HOSPITAL");
+    expect(s?.suggestedName).not.toContain("Private");
   });
 
   it("ignores non-DICOM files cleanly", () => {
-    const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...new Array(40).fill(0)]);
+    const pngBytes = new Uint8Array([
+      0x89,
+      0x50,
+      0x4e,
+      0x47,
+      0x0d,
+      0x0a,
+      0x1a,
+      0x0a,
+      ...new Array(40).fill(0),
+    ]);
     const res = parseDicomFile(
       { path: "/data/image.png", name: "image.png", parentDir: "data", size: pngBytes.length },
       pngBytes,
@@ -91,8 +102,8 @@ describe("DICOM parser and series organizer", () => {
     expect(org.series).toHaveLength(1);
     expect(org.duplicateInstanceCount).toBe(1);
     expect(org.conflictInstanceCount).toBe(1);
-    expect(org.series[0]!.warnings.some((w) => w.code === "duplicate_sop_dropped")).toBe(true);
-    expect(org.series[0]!.warnings.some((w) => w.code === "conflicting_sop_uid")).toBe(true);
+    expect(org.series[0]?.warnings.some((w) => w.code === "duplicate_sop_dropped")).toBe(true);
+    expect(org.series[0]?.warnings.some((w) => w.code === "conflicting_sop_uid")).toBe(true);
   });
 
   it("marks Structured Reports (SR) as non-convertible and unselected by default", () => {
@@ -108,7 +119,7 @@ describe("DICOM parser and series organizer", () => {
     if (!parsed.ok) return;
 
     const org = organizeDicomSeries([parsed.summary], { includeSex: false, includeAge: false });
-    expect(org.series[0]!.convertible).toBe(false);
-    expect(org.series[0]!.selected).toBe(false);
+    expect(org.series[0]?.convertible).toBe(false);
+    expect(org.series[0]?.selected).toBe(false);
   });
 });

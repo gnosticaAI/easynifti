@@ -1,9 +1,5 @@
 import type { ConversionEngine } from "@/adapters/dcm2niix/engine";
-import {
-  isTauriRuntime,
-  readSourceFileBytes,
-  writeOutputFile,
-} from "@/adapters/filesystem/bridge";
+import { isTauriRuntime, readSourceFileBytes, writeOutputFile } from "@/adapters/filesystem/bridge";
 import type {
   ConvertedArtifact,
   DicomSeriesItem,
@@ -95,9 +91,7 @@ function isAbortError(err: unknown): boolean {
  * Runs conversion sequentially (concurrency = 1):
  * supports Pause/Resume and Cancel cleanly without leaving partial outputs marked complete.
  */
-export async function runSequentialConversionBatch(
-  config: BatchRunConfig,
-): Promise<BatchSummary> {
+export async function runSequentialConversionBatch(config: BatchRunConfig): Promise<BatchSummary> {
   const {
     jobs,
     outputFormat,
@@ -141,7 +135,8 @@ export async function runSequentialConversionBatch(
         if (signal.aborted) {
           throw new DOMException("Conversion cancelled", "AbortError");
         }
-        const desc = job.files[i]!;
+        const desc = job.files[i];
+        if (!desc) continue;
         const bytes = await readSourceFileBytes(desc);
         const safeVirtualName = `img_${String(i + 1).padStart(5, "0")}.dcm`;
         const buffer = new ArrayBuffer(bytes.byteLength);
@@ -190,12 +185,9 @@ export async function runSequentialConversionBatch(
         if (signal.aborted) {
           throw new DOMException("Conversion cancelled", "AbortError");
         }
-        const vol = engineResult.volumes[vIdx]!;
-        const sanitized = validateAndSanitizeNifti(
-          vol.imageBytes,
-          outputFormat,
-          headerPrivacyMode,
-        );
+        const vol = engineResult.volumes[vIdx];
+        if (!vol) continue;
+        const sanitized = validateAndSanitizeNifti(vol.imageBytes, outputFormat, headerPrivacyMode);
 
         const suffix = extractMultiOutputSuffix(vol.stem, "volume", vIdx, totalVolumes);
         const targetFilename = formatOutputFilename(job.outputStem, outputFormat, suffix);

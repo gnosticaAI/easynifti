@@ -1,6 +1,6 @@
-import { invoke } from "@tauri-apps/api/core";
-import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { AppSettings, SourceFileDescriptor } from "@/core/dicom/types";
+import { invoke } from "@tauri-apps/api/core";
+import { type UnlistenFn, listen } from "@tauri-apps/api/event";
 
 export const DEFAULT_SETTINGS: AppSettings = {
   language: "en",

@@ -1,11 +1,11 @@
-import { Check } from "lucide-react";
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
 import { ModalDialog } from "@/components/ModalDialog";
 import { Button } from "@/components/ui/button";
 import { PRODUCT_NAME } from "@/core/config";
 import type { AppLanguage } from "@/core/dicom/types";
 import { useAppStore } from "@/stores/appStore";
+import { Check } from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 export function FirstLaunchModal() {
   const { t, i18n } = useTranslation();
@@ -41,7 +41,8 @@ export function FirstLaunchModal() {
           {t("onboarding.subtitle")}
         </p>
 
-        <div className="grid w-full grid-cols-2 gap-3" role="radiogroup" aria-label="Language">
+        <fieldset className="grid w-full grid-cols-2 gap-3 border-0 p-0">
+          <legend className="visually-hidden">Language</legend>
           {(
             [
               { code: "en", label: "English", sub: "Default" },
@@ -53,8 +54,7 @@ export function FirstLaunchModal() {
               <button
                 key={item.code}
                 type="button"
-                role="radio"
-                aria-checked={active}
+                aria-pressed={active}
                 onClick={() => handleSelect(item.code)}
                 className={`relative flex cursor-pointer flex-col items-start rounded-2xl border p-4 text-left transition-colors ${
                   active
@@ -74,7 +74,7 @@ export function FirstLaunchModal() {
               </button>
             );
           })}
-        </div>
+        </fieldset>
 
         <Button autoFocus size="lg" onClick={handleContinue} className="mt-6 w-full">
           {t("onboarding.continue")}

@@ -1,11 +1,11 @@
-import { AlertTriangle, RotateCcw, ShieldCheck } from "lucide-react";
-import { useId } from "react";
-import { useTranslation } from "react-i18next";
 import { ModalDialog } from "@/components/ModalDialog";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import type { HeaderPrivacyMode } from "@/core/dicom/types";
 import { useAppStore } from "@/stores/appStore";
+import { AlertTriangle, RotateCcw, ShieldCheck } from "lucide-react";
+import { useId } from "react";
+import { useTranslation } from "react-i18next";
 
 export function PrivacyModal() {
   const { t } = useTranslation();
@@ -55,19 +55,15 @@ export function PrivacyModal() {
           <h2 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             {t("privacy.headerSectionTitle")}
           </h2>
-          <div
-            className="space-y-2.5"
-            role="radiogroup"
-            aria-label={t("privacy.headerSectionTitle")}
-          >
+          <fieldset className="space-y-2.5 border-0 p-0">
+            <legend className="visually-hidden">{t("privacy.headerSectionTitle")}</legend>
             {modes.map((m) => {
               const active = settings.headerPrivacyMode === m.id;
               return (
                 <button
                   key={m.id}
                   type="button"
-                  role="radio"
-                  aria-checked={active}
+                  aria-pressed={active}
                   onClick={() => void setHeaderPrivacyMode(m.id)}
                   className={`flex w-full cursor-pointer items-start gap-3 rounded-2xl border p-3.5 text-left transition-colors ${
                     active
@@ -92,7 +88,7 @@ export function PrivacyModal() {
                 </button>
               );
             })}
-          </div>
+          </fieldset>
         </section>
 
         <section>

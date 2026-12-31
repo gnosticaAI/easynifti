@@ -1,6 +1,6 @@
-import { convert, exitCodes } from "@niivue/dcm2niix";
 import type { HeaderPrivacyMode, OutputFormat } from "@/core/dicom/types";
 import { sanitizeDiagnosticLines } from "@/core/nifti/sanitizer";
+import { convert, exitCodes } from "@niivue/dcm2niix";
 
 export interface RawEngineVolume {
   stem: string;

@@ -32,7 +32,7 @@ function readAsciiZ(bytes: Uint8Array, offset: number, length: number): string {
   const end = Math.min(bytes.length, offset + length);
   let out = "";
   for (let i = offset; i < end; i++) {
-    const b = bytes[i]!;
+    const b = bytes[i] ?? 0;
     if (b === 0) break;
     if (b >= 32 && b <= 126) {
       out += String.fromCharCode(b);
@@ -188,7 +188,10 @@ export function validateAndSanitizeNifti(
   const ndim = view.getInt16(40, littleEndian);
   const datatype = view.getInt16(70, littleEndian);
   const bitpix = view.getInt16(72, littleEndian);
-  const voxOffset = Math.max(NIFTI1_EXT_HEADER_SIZE, Math.floor(view.getFloat32(108, littleEndian)));
+  const voxOffset = Math.max(
+    NIFTI1_EXT_HEADER_SIZE,
+    Math.floor(view.getFloat32(108, littleEndian)),
+  );
 
   if (ndim < 1 || ndim > 7) {
     throw new Error(`Invalid NIfTI-1 dimension rank (${ndim}).`);
@@ -224,8 +227,7 @@ export function validateAndSanitizeNifti(
   raw.fill(0, 14, 32);
 
   const rawDescrip = readAsciiZ(raw, 148, 80);
-  const cleanDescrip =
-    privacyMode === "keep_technical" ? sanitizeTechnicalDescrip(rawDescrip) : "";
+  const cleanDescrip = privacyMode === "keep_technical" ? sanitizeTechnicalDescrip(rawDescrip) : "";
   writeAsciiZ(raw, 148, 80, cleanDescrip);
   raw.fill(0, 228, 252);
   raw.fill(0, 328, 344);
@@ -272,11 +274,17 @@ export function sanitizeDiagnosticLines(lines: string[]): string[] {
     .map((line) =>
       line
         // Redact Unix/Windows paths
-        .replace(/([A-Za-z]:\\[^\s"']+|\/(?:Users|home|Volumes|tmp|var|mnt|input|output)[^\s"']*)/g, "[path]")
+        .replace(
+          /([A-Za-z]:\\[^\s"']+|\/(?:Users|home|Volumes|tmp|var|mnt|input|output)[^\s"']*)/g,
+          "[path]",
+        )
         // Redact DICOM UIDs
         .replace(/\b\d+(?:\.\d+){4,}\b/g, "[uid]")
         // Redact PatientName / PatientID lines if echoed
-        .replace(/(Patient(?:Name|ID|BirthDate)|InstitutionName)\s*[:=]\s*[^\n,;]+/gi, "$1: [redacted]")
+        .replace(
+          /(Patient(?:Name|ID|BirthDate)|InstitutionName)\s*[:=]\s*[^\n,;]+/gi,
+          "$1: [redacted]",
+        )
         .trim(),
     )
     .filter(Boolean)

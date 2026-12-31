@@ -6,13 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "ignore": [
-      "dist",
-      "node_modules",
-      "src-tauri/target",
-      "src-tauri/gen",
-      "*.md"
-    ]
+    "ignore": ["dist", "node_modules", "public", "src-tauri/target", "src-tauri/gen", "*.md"]
   },
   "formatter": {
     "enabled": true,

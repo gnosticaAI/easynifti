@@ -1,6 +1,3 @@
-import { CheckCircle2, Lock, Search, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { readSourceFileBytes } from "@/adapters/filesystem/bridge";
 import { ModalDialog } from "@/components/ModalDialog";
 import { Button } from "@/components/ui/button";
@@ -15,6 +12,9 @@ import {
 import { parseDicomTags } from "@/core/dicom/parser";
 import type { AppSettings, DicomTagEntry } from "@/core/dicom/types";
 import { useAppStore } from "@/stores/appStore";
+import { CheckCircle2, Lock, Search, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 type TagFilter = "all" | "removed" | "kept" | "phi";
 type TagOutcome = "removed" | "geometry" | "filename" | "header";
@@ -86,6 +86,7 @@ export function MetadataModal() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   useEffect(() => {
+    if (!metadataSeriesId) return;
     setInstanceIndex(0);
     setQuery("");
     setFilter("all");
@@ -187,7 +188,10 @@ export function MetadataModal() {
         <div className="space-y-4">
           {/* Active batch de-identification policy summary */}
           <div className="flex items-center gap-2.5 rounded-2xl border border-[var(--brand-primary)]/30 bg-[var(--brand-soft)] px-3.5 py-2.5 text-xs text-[var(--brand-ink)]">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+            <ShieldCheck
+              className="h-4 w-4 shrink-0 text-[var(--brand-primary)]"
+              aria-hidden="true"
+            />
             <span>
               {settings.headerPrivacyMode === "strict"
                 ? t("metadata.policyBannerStrict")

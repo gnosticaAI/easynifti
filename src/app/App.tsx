@@ -1,19 +1,6 @@
-import {
-  AlertCircle,
-  AlertTriangle,
-  CheckCircle2,
-  HelpCircle,
-  Pause,
-  RotateCcw,
-  Settings,
-  WifiOff,
-  X,
-} from "lucide-react";
-import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { listenForDroppedPaths, openExternalUrl } from "@/adapters/filesystem/bridge";
-import gnosticaLogo from "@/assets/gnostica-logo.svg";
 import gnosticaLogoAnimated from "@/assets/gnostica-logo-animated.svg";
+import gnosticaLogo from "@/assets/gnostica-logo.svg";
 import gnosticaSymbolAnimated from "@/assets/gnostica-symbol-animated.svg";
 import { Button } from "@/components/ui/button";
 import { APP_VERSION, PRODUCT_NAME, WEBSITE_URL } from "@/core/config";
@@ -28,6 +15,19 @@ import { SeriesTable } from "@/features/series/SeriesTable";
 import { SettingsModal } from "@/features/settings/SettingsModal";
 import { NiftiViewerModal } from "@/features/viewer/NiftiViewerModal";
 import { useAppStore } from "@/stores/appStore";
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  HelpCircle,
+  Pause,
+  RotateCcw,
+  Settings,
+  WifiOff,
+  X,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 export function App() {
   const { t, i18n } = useTranslation();
@@ -128,19 +128,17 @@ export function App() {
 
         {/* Centered floating rounded-full toast in Header (ZERO layout shift) */}
         {isConverting && isPaused && (
-          <div
-            role="status"
+          <output
             aria-live="polite"
             className="pointer-events-auto absolute left-1/2 top-1/2 z-20 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full border border-[var(--brand-primary)]/40 bg-[var(--brand-soft)] px-3.5 py-1 text-xs font-medium text-[var(--brand-ink)] shadow-sm"
           >
             <Pause className="h-3.5 w-3.5 text-[var(--brand-primary)]" aria-hidden="true" />
             <span>{t("footer.pausedNotice")}</span>
-          </div>
+          </output>
         )}
 
         {!isConverting && headerToast && (
-          <div
-            role="status"
+          <output
             aria-live="polite"
             onMouseEnter={() => setToastHovered(true)}
             onMouseLeave={() => setToastHovered(false)}
@@ -192,7 +190,7 @@ export function App() {
             >
               <X className="h-3 w-3" aria-hidden="true" />
             </button>
-          </div>
+          </output>
         )}
 
         <div className="flex items-center gap-1.5">

@@ -1,4 +1,3 @@
-import { describe, expect, it } from "vitest";
 import {
   deduplicateBatchStems,
   extractMultiOutputSuffix,
@@ -7,6 +6,7 @@ import {
   generateSuggestedStem,
   sanitizeFilenameStem,
 } from "@/core/naming/filename";
+import { describe, expect, it } from "vitest";
 
 describe("research filename generator & sanitizer", () => {
   it("generates default privacy-safe filenames without sex or age", () => {
@@ -57,9 +57,7 @@ describe("research filename generator & sanitizer", () => {
     expect(sanitizeFilenameStem("CON")).toBe("_CON");
     expect(sanitizeFilenameStem("SUB-001_T1.nii.gz")).toBe("SUB-001_T1");
     expect(sanitizeFilenameStem("   ///   ")).toBe("series");
-    expect(formatOutputFilename("SUB-001_MR_T1_S001", "nii.gz")).toBe(
-      "SUB-001_MR_T1_S001.nii.gz",
-    );
+    expect(formatOutputFilename("SUB-001_MR_T1_S001", "nii.gz")).toBe("SUB-001_MR_T1_S001.nii.gz");
   });
 
   it("deduplicates colliding stems within a batch with _2, _3", () => {

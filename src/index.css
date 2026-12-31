@@ -161,6 +161,32 @@ dialog.app-dialog[open] {
   filter: brightness(0) invert(0.92);
 }
 
+/* Brand-colored semantic <progress> bar */
+progress.brand-progress {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  background-color: var(--surface-subtle);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+progress.brand-progress::-webkit-progress-bar {
+  background-color: var(--surface-subtle);
+  border-radius: 9999px;
+}
+
+progress.brand-progress::-webkit-progress-value {
+  background-color: var(--brand-primary);
+  border-radius: 9999px;
+  transition: width 150ms ease-out;
+}
+
+progress.brand-progress::-moz-progress-bar {
+  background-color: var(--brand-primary);
+  border-radius: 9999px;
+}
+
 @supports not (scrollbar-color: auto) {
   ::-webkit-scrollbar {
     width: 10px;

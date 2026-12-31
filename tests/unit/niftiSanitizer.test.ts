@@ -1,6 +1,6 @@
+import { sanitizeDiagnosticLines, validateAndSanitizeNifti } from "@/core/nifti/sanitizer";
 import { gunzipSync } from "fflate";
 import { describe, expect, it } from "vitest";
-import { sanitizeDiagnosticLines, validateAndSanitizeNifti } from "@/core/nifti/sanitizer";
 import { buildSyntheticNifti1 } from "../fixtures/syntheticDicom";
 
 describe("NIfTI validator and header privacy sanitizer", () => {
@@ -28,7 +28,11 @@ describe("NIfTI validator and header privacy sanitizer", () => {
 
     // Extension flag must be cleared and vox_offset reset to 352
     expect(decompressed[348]).toBe(0);
-    const view = new DataView(decompressed.buffer, decompressed.byteOffset, decompressed.byteLength);
+    const view = new DataView(
+      decompressed.buffer,
+      decompressed.byteOffset,
+      decompressed.byteLength,
+    );
     expect(view.getFloat32(108, true)).toBe(352);
 
     // Verify voxel data integrity (4*4*4 = 64 INT16 voxels = 128 bytes)

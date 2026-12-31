@@ -1,7 +1,7 @@
 import { classifySeries } from "../classification/classifier";
 import {
-  deduplicateBatchStems,
   type FilenameOptions,
+  deduplicateBatchStems,
   generateSuggestedStem,
 } from "../naming/filename";
 import type {
@@ -62,7 +62,8 @@ export function organizeDicomSeries(
 
   for (const inst of parsedInstances) {
     const studyUid = inst.studyInstanceUid || `nostudy::${inst.file.parentDir}`;
-    const seriesUid = inst.seriesInstanceUid || `noseries::${inst.file.parentDir}::${inst.modality}`;
+    const seriesUid =
+      inst.seriesInstanceUid || `noseries::${inst.file.parentDir}::${inst.modality}`;
     const bucketKey = `${studyUid}::${seriesUid}`;
 
     // Subject grouping priority: PatientID (ephemeral key) -> StudyInstanceUID -> parentDir
@@ -125,7 +126,8 @@ export function organizeDicomSeries(
 
   const subjectSeriesCounters = new Map<string, number>();
 
-  const draftItems: DicomSeriesItem[] = sortedBuckets.map((bucket) => {
+  const draftItems: DicomSeriesItem[] = [];
+  for (const bucket of sortedBuckets) {
     // Sort slices by InstanceNumber then filename
     bucket.instances.sort((a, b) => {
       const ia = a.instanceNumber ?? Number.MAX_SAFE_INTEGER;
@@ -133,6 +135,9 @@ export function organizeDicomSeries(
       if (ia !== ib) return ia - ib;
       return a.file.name.localeCompare(b.file.name);
     });
+
+    const rep = bucket.instances[0];
+    if (!rep) continue;
 
     let subjectId = subjectMap.get(bucket.subjectGroupingKey);
     if (!subjectId) {
@@ -144,7 +149,6 @@ export function organizeDicomSeries(
     const fallbackIndex = (subjectSeriesCounters.get(subjectId) ?? 0) + 1;
     subjectSeriesCounters.set(subjectId, fallbackIndex);
 
-    const rep = bucket.instances[0]!;
     const classification = classifySeries(rep);
     const warnings: SeriesWarning[] = [];
 
@@ -202,7 +206,7 @@ export function organizeDicomSeries(
     const files: SourceFileDescriptor[] = bucket.instances.map((i) => i.file);
     const totalBytes = files.reduce((acc, f) => acc + f.size, 0);
 
-    return {
+    draftItems.push({
       id: `${bucket.studyInstanceUid}::${bucket.seriesInstanceUid}`,
       subjectId,
       studyInstanceUid: bucket.studyInstanceUid,
@@ -236,14 +240,15 @@ export function organizeDicomSeries(
       status: "ready",
       progress: null,
       artifacts: [],
-    };
-  });
+    });
+  }
 
   // Deduplicate suggested names across the batch
   const dedupedStems = deduplicateBatchStems(draftItems.map((s) => s.suggestedName));
   for (let i = 0; i < draftItems.length; i++) {
-    const item = draftItems[i]!;
-    const uniqueStem = dedupedStems[i]!;
+    const item = draftItems[i];
+    const uniqueStem = dedupedStems[i];
+    if (!item || !uniqueStem) continue;
     item.suggestedName = uniqueStem;
     item.outputName = uniqueStem;
   }

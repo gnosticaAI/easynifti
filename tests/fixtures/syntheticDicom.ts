@@ -176,8 +176,7 @@ export function buildSyntheticNifti1(opts?: {
   const ndim = dims.length;
   const voxelCount = dims.reduce((a, b) => a * b, 1);
   const extBytes = opts?.extensionPayload ? encodeAscii(opts.extensionPayload) : new Uint8Array(0);
-  const extPaddedLen =
-    extBytes.length > 0 ? Math.ceil((extBytes.length + 8) / 16) * 16 : 0;
+  const extPaddedLen = extBytes.length > 0 ? Math.ceil((extBytes.length + 8) / 16) * 16 : 0;
   const voxOffset = 352 + extPaddedLen;
   const payloadBytes = voxelCount * 2; // INT16 (bitpix = 16)
 
@@ -190,7 +189,7 @@ export function buildSyntheticNifti1(opts?: {
   }
   view.setInt16(40, ndim, true);
   for (let i = 0; i < ndim; i++) {
-    view.setInt16(40 + (i + 1) * 2, dims[i]!, true);
+    view.setInt16(40 + (i + 1) * 2, dims[i] ?? 1, true);
   }
   view.setInt16(70, 4, true); // DT_INT16
   view.setInt16(72, 16, true); // bitpix

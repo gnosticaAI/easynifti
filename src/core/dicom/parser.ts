@@ -53,7 +53,9 @@ export function isLikelyNonDicom(bytes: Uint8Array): boolean {
   }
 
   // Legacy Part-10-less DICOM usually starts with group 0x0008 (little endian: 08 00) or 0x0002
-  const firstGroupLE = bytes[0]! | (bytes[1]! << 8);
+  const b0 = bytes[0] ?? 0;
+  const b1 = bytes[1] ?? 0;
+  const firstGroupLE = b0 | (b1 << 8);
   if (firstGroupLE === 0x0008 || firstGroupLE === 0x0002 || firstGroupLE === 0x0010) {
     return false;
   }
@@ -292,8 +294,7 @@ export function parseDicomFile(
     };
   }
 
-  const sopClassUid =
-    readSafeString(dataSet, "x00080016") || readSafeString(dataSet, "x00020002");
+  const sopClassUid = readSafeString(dataSet, "x00080016") || readSafeString(dataSet, "x00020002");
   const modality = readSafeString(dataSet, "x00080060").toUpperCase();
   const studyInstanceUid = readSafeString(dataSet, "x0020000d");
   const seriesInstanceUid = readSafeString(dataSet, "x0020000e");
@@ -319,7 +320,7 @@ export function parseDicomFile(
   // Also check SharedFunctionalGroupsSequence (5200,9229) for enhanced multi-frame TR/TE/TI
   let tr = readSafeNumber(dataSet, "x00180080");
   let te = readSafeNumber(dataSet, "x00180081");
-  let ti = readSafeNumber(dataSet, "x00180082");
+  const ti = readSafeNumber(dataSet, "x00180082");
   let sliceThickness = readSafeNumber(dataSet, "x00180050");
 
   const sharedSeq = dataSet.elements.x52009229?.items?.[0]?.dataSet;

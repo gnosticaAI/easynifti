@@ -1,7 +1,3 @@
-import { DRAG_MODE, MULTIPLANAR_TYPE, Niivue, SHOW_RENDER } from "@niivue/niivue";
-import { AlertTriangle, Check, Download, FolderOpen, Loader2 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 import {
   isTauriRuntime,
   readOutputFileBytes,
@@ -17,6 +13,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useAppStore } from "@/stores/appStore";
+import { DRAG_MODE, MULTIPLANAR_TYPE, Niivue, SHOW_RENDER } from "@niivue/niivue";
+import { AlertTriangle, Check, Download, FolderOpen, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 type ViewMode = "multiplanar" | "axial" | "coronal" | "sagittal" | "render";
 
@@ -68,12 +68,9 @@ export function NiftiViewerModal() {
   }, [activeArtifact]);
 
   useEffect(() => {
+    if (!activeArtifact) return;
     setSavingGz(false);
     setSavedGzOk(false);
-  }, [activeArtifact?.id]);
-
-  useEffect(() => {
-    if (!activeArtifact) return;
     setViewMode("multiplanar");
     setFrame4D(0);
     setViewerError(null);
@@ -304,11 +301,8 @@ export function NiftiViewerModal() {
                 </div>
               )}
 
-              <div
-                role="radiogroup"
-                aria-label="Slice view mode"
-                className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-0.5"
-              >
+              <fieldset className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-0.5">
+                <legend className="visually-hidden">Slice view mode</legend>
                 {(
                   [
                     { id: "multiplanar", label: t("viewer.viewMultiplanar") },
@@ -323,8 +317,7 @@ export function NiftiViewerModal() {
                     <button
                       key={mode.id}
                       type="button"
-                      role="radio"
-                      aria-checked={active}
+                      aria-pressed={active}
                       onClick={() => handleViewModeChange(mode.id)}
                       className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                         active
@@ -336,7 +329,7 @@ export function NiftiViewerModal() {
                     </button>
                   );
                 })}
-              </div>
+              </fieldset>
             </div>
 
             {meta && (
@@ -363,7 +356,10 @@ export function NiftiViewerModal() {
           <div className="relative h-[54vh] min-h-[360px] w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#0f1717]">
             {viewerError ? (
               <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-sm text-[#dce8e8]">
-                <AlertTriangle className="h-7 w-7 text-[var(--status-warning)]" aria-hidden="true" />
+                <AlertTriangle
+                  className="h-7 w-7 text-[var(--status-warning)]"
+                  aria-hidden="true"
+                />
                 <p className="max-w-md leading-relaxed">{viewerError}</p>
               </div>
             ) : (
@@ -371,7 +367,10 @@ export function NiftiViewerModal() {
                 <canvas key={canvasKey} ref={canvasRef} className="block h-full w-full" />
                 {loading && (
                   <div className="absolute inset-0 flex items-center justify-center bg-[#0f1717]/80 text-xs text-[#dce8e8]">
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin text-[var(--brand-primary)]" aria-hidden="true" />
+                    <Loader2
+                      className="mr-2 h-4 w-4 animate-spin text-[var(--brand-primary)]"
+                      aria-hidden="true"
+                    />
                     {t("viewer.loading")}
                   </div>
                 )}
@@ -380,7 +379,7 @@ export function NiftiViewerModal() {
           </div>
 
           {/* 4D Volume Selector */}
-          {meta && meta.is4D && meta.volumeCount > 1 && !viewerError && (
+          {meta?.is4D && meta.volumeCount > 1 && !viewerError && (
             <div className="flex items-center gap-3 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-2">
               <label
                 htmlFor="viewer-4d-slider"

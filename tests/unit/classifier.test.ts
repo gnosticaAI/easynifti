@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
 import { classifySeries } from "@/core/classification/classifier";
 import type { ParsedDicomSummary } from "@/core/dicom/types";
+import { describe, expect, it } from "vitest";
 
 function makeSummary(overrides: Partial<ParsedDicomSummary>): ParsedDicomSummary {
   return {
@@ -77,9 +77,13 @@ describe("classifySeries", () => {
 
   it("classifies SWI, TOF, PD, and Localizer", () => {
     expect(classifySeries(makeSummary({ seriesDescription: "SWI_Images" })).sequence).toBe("SWI");
-    expect(classifySeries(makeSummary({ seriesDescription: "3D_TOF_MRA_Brain" })).sequence).toBe("TOF");
+    expect(classifySeries(makeSummary({ seriesDescription: "3D_TOF_MRA_Brain" })).sequence).toBe(
+      "TOF",
+    );
     expect(classifySeries(makeSummary({ seriesDescription: "Ax PD TSE" })).sequence).toBe("PD");
-    expect(classifySeries(makeSummary({ seriesDescription: "AAHScout_MPR" })).sequence).toBe("Localizer");
+    expect(classifySeries(makeSummary({ seriesDescription: "AAHScout_MPR" })).sequence).toBe(
+      "Localizer",
+    );
   });
 
   it("uses TR/TE/TI physics fallback when text description is cryptic", () => {

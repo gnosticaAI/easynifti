@@ -1,15 +1,15 @@
-import { Check, Copy, ExternalLink, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
 import {
-  getMachineInfo,
   type MachineInfoResponse,
+  getMachineInfo,
   openExternalUrl,
 } from "@/adapters/filesystem/bridge";
 import { ModalDialog } from "@/components/ModalDialog";
 import { Button } from "@/components/ui/button";
 import { APP_VERSION, CONTACT_EMAIL, PRODUCT_NAME, REPO_URL } from "@/core/config";
 import { useAppStore } from "@/stores/appStore";
+import { Check, Copy, ExternalLink, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 function detectWebGLInfo(): string {
   try {

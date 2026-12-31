@@ -3,9 +3,5 @@
   "identifier": "default",
   "description": "Default capability for Gnostica DICOM Converter main window",
   "windows": ["main"],
-  "permissions": [
-    "core:default",
-    "dialog:default",
-    "opener:default"
-  ]
+  "permissions": ["core:default", "dialog:default", "opener:default"]
 }

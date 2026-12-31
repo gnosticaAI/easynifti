@@ -42,9 +42,9 @@ const RESERVED_WINDOWS_NAMES = new Set([
 export function formatAgeToken(dicomAge: string): string | null {
   const cleaned = dicomAge.trim().toUpperCase();
   const match = /^(\d{1,3})([DWMY])$/.exec(cleaned);
-  if (!match) return null;
-  const numeric = Number.parseInt(match[1]!, 10);
-  const unit = match[2]!;
+  if (!match?.[1] || !match[2]) return null;
+  const numeric = Number.parseInt(match[1], 10);
+  const unit = match[2];
   if (!Number.isFinite(numeric) || numeric < 0) return null;
   const padded = String(numeric).padStart(3, "0");
   return unit === "Y" ? `Age${padded}` : `Age${padded}${unit}`;
@@ -56,7 +56,10 @@ export function formatSexToken(dicomSex: string): string | null {
   return null;
 }
 
-export function formatSeriesNumberToken(seriesNumber: number | null, fallbackIndex: number): string {
+export function formatSeriesNumberToken(
+  seriesNumber: number | null,
+  fallbackIndex: number,
+): string {
   const n = seriesNumber !== null && seriesNumber >= 0 ? Math.floor(seriesNumber) : fallbackIndex;
   return `S${String(n).padStart(3, "0")}`;
 }

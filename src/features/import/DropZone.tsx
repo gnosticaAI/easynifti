@@ -1,18 +1,17 @@
-import { filesFromDataTransfer } from "@niivue/dcm2niix";
-import { FilePlus2, FolderOpen, FolderPlus, Loader2, Trash2, Upload } from "lucide-react";
-import { type DragEvent, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { isTauriRuntime } from "@/adapters/filesystem/bridge";
 import { Button } from "@/components/ui/button";
 import type { SourceFileDescriptor } from "@/core/dicom/types";
 import { useAppStore } from "@/stores/appStore";
+import { filesFromDataTransfer } from "@niivue/dcm2niix";
+import { FilePlus2, FolderOpen, FolderPlus, Loader2, Trash2, Upload } from "lucide-react";
+import { type DragEvent, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 function toBrowserDescriptors(files: File[]): SourceFileDescriptor[] {
   return files.map((file, idx) => {
-    const rel =
-      (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
+    const rel = (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
     const parts = rel.split("/").filter(Boolean);
-    const parentDir = parts.length >= 2 ? parts[parts.length - 2]! : "dropped";
+    const parentDir = parts.length >= 2 ? (parts[parts.length - 2] ?? "dropped") : "dropped";
     return {
       path: `${rel}::${file.size}::${idx}`,
       name: file.name,
@@ -235,18 +234,7 @@ export function DropZone() {
               : t("dropzone.scanningStart")}
           </h2>
           {scanProgress.total > 0 && (
-            <div
-              role="progressbar"
-              aria-valuenow={scanPercent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              className="mt-4 h-2.5 w-72 overflow-hidden rounded-full bg-[var(--surface-subtle)]"
-            >
-              <div
-                className="h-full rounded-full bg-[var(--brand-primary)] transition-[width] duration-150 ease-out"
-                style={{ width: `${scanPercent}%` }}
-              />
-            </div>
+            <progress value={scanPercent} max={100} className="brand-progress mt-4 h-2.5 w-72" />
           )}
         </div>
       ) : (

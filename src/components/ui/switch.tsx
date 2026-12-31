@@ -1,6 +1,6 @@
+import { cn } from "@/lib/utils";
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import type { ComponentPropsWithoutRef } from "react";
-import { cn } from "@/lib/utils";
 
 export function Switch({
   className,
