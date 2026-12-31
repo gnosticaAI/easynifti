@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --brand-primary-light: #336667;
+  --brand-primary-hover-light: #285354;
+  --brand-ink-light: #113333;
+  --brand-primary-dark: #4f9a9c;
+  --brand-primary-hover-dark: #63aeb0;
+  --brand-ink-dark: #d7eded;
+
+  --surface-bg: #f7f9f9;
+  --surface-card: #ffffff;
+  --surface-subtle: #eff4f4;
+  --surface-elevated: #ffffff;
+  --border-subtle: #d9e3e3;
+  --border-strong: #b9cbcb;
+  --text-primary: #112626;
+  --text-secondary: #4a6262;
+  --text-muted: #6c8282;
+
+  --brand-primary: var(--brand-primary-light);
+  --brand-primary-hover: var(--brand-primary-hover-light);
+  --brand-ink: var(--brand-ink-light);
+  --brand-soft: #e6f0f0;
+  --brand-on-primary: #ffffff;
+
+  /* Corporate teal for positive/completed states */
+  --status-success: #336667;
+  --status-success-bg: #e6f0f0;
+  --status-danger: #c62828;
+  --status-danger-bg: #fdecec;
+  --status-warning: #9a5b13;
+  --status-warning-bg: #fef4e6;
+  --status-info: #22668d;
+  --status-info-bg: #eaf4fa;
+
+  --focus-ring: #336667;
+  --scrollbar-track: #edf2f2;
+  --scrollbar-thumb: #9fb4b4;
+  accent-color: var(--brand-primary);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-bg: #0f1617;
+  --surface-card: #162022;
+  --surface-subtle: #1d2a2c;
+  --surface-elevated: #1c282a;
+  --border-subtle: #28393c;
+  --border-strong: #395054;
+  --text-primary: #edf4f4;
+  --text-secondary: #a9bfbf;
+  --text-muted: #7c9696;
+
+  --brand-primary: var(--brand-primary-dark);
+  --brand-primary-hover: var(--brand-primary-hover-dark);
+  --brand-ink: var(--brand-ink-dark);
+  --brand-soft: #1d3536;
+  --brand-on-primary: #071919;
+
+  --status-success: #4f9a9c;
+  --status-success-bg: #173031;
+  --status-danger: #f37979;
+  --status-danger-bg: #36191a;
+  --status-warning: #f0b05c;
+  --status-warning-bg: #332512;
+  --status-info: #6db8e2;
+  --status-info-bg: #152b38;
+
+  --focus-ring: #63aeb0;
+  --scrollbar-track: #141e20;
+  --scrollbar-thumb: #3c5457;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    background-color: var(--surface-bg);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Helvetica, Arial,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Native <dialog> modal best practices with explicit responsive width */
+dialog.app-dialog {
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  background-color: var(--surface-elevated);
+  color: var(--text-primary);
+  box-shadow: 0 24px 64px rgba(10, 25, 25, 0.24);
+  margin: auto;
+  width: min(var(--dialog-max-w, 560px), calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100vh - 3rem);
+}
+
+dialog.app-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.app-dialog::backdrop {
+  background: rgba(11, 24, 24, 0.56);
+  backdrop-filter: blur(3px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.app-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Red outline flash & smooth fade-out for missing output folder */
+@keyframes danger-outline-fade {
+  0% {
+    box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.85);
+    border-color: var(--status-danger);
+  }
+  35% {
+    box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.65);
+    border-color: var(--status-danger);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(198, 40, 40, 0);
+    border-color: var(--border-subtle);
+  }
+}
+
+.animate-danger-flash {
+  animation: danger-outline-fade 1.5s ease-out forwards;
+}
+
+/* Dark mode logo color adaptation */
+:root[data-theme="dark"] .gnostica-brand-logo {
+  filter: brightness(0) invert(0.92);
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+}
