@@ -1,5 +1,5 @@
 import { organizeDicomSeries } from "@/core/dicom/organizer";
-import { parseDicomFile } from "@/core/dicom/parser";
+import { deriveAgeAtAcquisition, parseDicomFile } from "@/core/dicom/parser";
 import type { ParsedDicomSummary } from "@/core/dicom/types";
 import { describe, expect, it } from "vitest";
 import { buildSyntheticDicom } from "../fixtures/syntheticDicom";
@@ -121,5 +121,16 @@ describe("DICOM parser and series organizer", () => {
     const org = organizeDicomSeries([parsed.summary], { includeSex: false, includeAge: false });
     expect(org.series[0]?.convertible).toBe(false);
     expect(org.series[0]?.selected).toBe(false);
+  });
+
+  it("derives age at acquisition date cleanly and never guesses missing data", () => {
+    expect(deriveAgeAtAcquisition("042Y", "19800101", "20260601", "")).toBe("042Y");
+    expect(deriveAgeAtAcquisition("", "19850615", "20260614", "")).toBe("040Y");
+    expect(deriveAgeAtAcquisition("", "19850615", "20260615", "")).toBe("041Y");
+    expect(deriveAgeAtAcquisition("", "20260110", "", "20260915")).toBe("008M");
+    expect(deriveAgeAtAcquisition("", "20260601", "20260612", "")).toBe("011D");
+    expect(deriveAgeAtAcquisition("", "19850615", "", "")).toBe("");
+    expect(deriveAgeAtAcquisition("", "", "20260615", "")).toBe("");
+    expect(deriveAgeAtAcquisition("", "20270101", "20260615", "")).toBe("");
   });
 });

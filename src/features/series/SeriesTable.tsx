@@ -183,6 +183,12 @@ export function SeriesTable() {
                           {item.artifacts.length} volumes
                         </span>
                       )}
+                      {item.artifacts.some((a) => !a.niftiMeta.hasSpatialOrientation) && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--status-warning-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--status-warning)]">
+                          <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                          {t("warnings.missingSpatialOrientation")}
+                        </span>
+                      )}
                       {item.warnings.map((w, idx) => (
                         <span
                           key={`${w.code}-${idx}`}

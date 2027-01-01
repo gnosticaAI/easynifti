@@ -1,5 +1,5 @@
 export const PRODUCT_NAME = "EasyNIfTI";
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "1.0.1";
 export const BRAND_NAME = "Gnostica AI";
 export const BRAND_TAGLINE = "Shaping the Future of MRI";
 export const CONTACT_EMAIL = "info@gnostica.ai";

@@ -7,6 +7,7 @@ import { APP_VERSION, PRODUCT_NAME, WEBSITE_URL } from "@/core/config";
 import { FooterActionBar } from "@/features/conversion/FooterActionBar";
 import { HelpModal } from "@/features/help/HelpModal";
 import { DropZone } from "@/features/import/DropZone";
+import { LegalDocsModal } from "@/features/legal/LegalDocsModal";
 import { MetadataModal } from "@/features/metadata/MetadataModal";
 import { FirstLaunchModal } from "@/features/onboarding/FirstLaunchModal";
 import { PrivacyModal } from "@/features/privacy/PrivacyModal";
@@ -42,6 +43,7 @@ export function App() {
   const importFromPaths = useAppStore((s) => s.importFromPaths);
   const setSettingsOpen = useAppStore((s) => s.setSettingsOpen);
   const setHelpOpen = useAppStore((s) => s.setHelpOpen);
+  const openLegalDoc = useAppStore((s) => s.openLegalDoc);
 
   const [toastHovered, setToastHovered] = useState(false);
 
@@ -232,12 +234,45 @@ export function App() {
         )}
       </main>
 
-      {/* Footer: Left = Alert icon + Research use only | Right = Product - Version - Powered by clickable Gnostica logo */}
+      {/* Footer: Left = Alert icon + Research use only + Privacy/Security/License menu | Right = Product - Version - Powered by clickable Gnostica logo */}
       <footer className="flex shrink-0 items-center justify-between gap-4 border-t border-[var(--border-subtle)] bg-[var(--surface-card)] px-6 py-2 text-[11px] text-[var(--text-muted)]">
-        <span className="inline-flex items-center gap-1.5 font-medium text-[var(--text-secondary)]">
-          <AlertTriangle className="h-3.5 w-3.5 text-[var(--status-warning)]" aria-hidden="true" />
-          {t("app.researchUseOnly")}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 font-medium text-[var(--text-secondary)]">
+            <AlertTriangle
+              className="h-3.5 w-3.5 text-[var(--status-warning)]"
+              aria-hidden="true"
+            />
+            {t("app.researchUseOnly")}
+          </span>
+          <span aria-hidden="true" className="text-[var(--border-strong)]">
+            |
+          </span>
+          <nav aria-label={t("legal.modalTitle")} className="inline-flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => openLegalDoc("privacy")}
+              className="cursor-pointer font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--brand-primary)] hover:underline"
+            >
+              {t("legal.privacyTab")}
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => openLegalDoc("security")}
+              className="cursor-pointer font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--brand-primary)] hover:underline"
+            >
+              {t("legal.securityTab")}
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => openLegalDoc("license")}
+              className="cursor-pointer font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--brand-primary)] hover:underline"
+            >
+              {t("legal.licenseTab")}
+            </button>
+          </nav>
+        </div>
 
         <span className="inline-flex items-center gap-2">
           <span className="font-semibold text-[var(--text-secondary)]">{PRODUCT_NAME}</span>
@@ -267,6 +302,7 @@ export function App() {
       <NiftiViewerModal />
       <SettingsModal />
       <HelpModal />
+      <LegalDocsModal />
     </div>
   );
 }

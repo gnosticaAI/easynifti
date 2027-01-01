@@ -1,7 +1,7 @@
 {
   "name": "easynifti",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "EasyNIfTI — Offline-first DICOM to NIfTI desktop converter with quick preview, by Gnostica AI.",
   "type": "module",
   "license": "Apache-2.0",

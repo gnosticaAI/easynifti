@@ -76,4 +76,24 @@ describe("NIfTI validator and header privacy sanitizer", () => {
     expect(lines[0]).not.toContain("1.2.840.113619");
     expect(lines[1]).not.toContain("DOE^JANE");
   });
+
+  it("detects valid vs missing qform/sform spatial orientation headers", () => {
+    const withOrientation = buildSyntheticNifti1({ dims: [4, 4, 4] });
+    const view1 = new DataView(withOrientation.buffer);
+    view1.setInt16(252, 1, true); // qform_code = 1
+    view1.setInt16(254, 1, true); // sform_code = 1
+    const res1 = validateAndSanitizeNifti(withOrientation, "nii", "strict");
+    expect(res1.metadata.qformCode).toBe(1);
+    expect(res1.metadata.sformCode).toBe(1);
+    expect(res1.metadata.hasSpatialOrientation).toBe(true);
+
+    const withoutOrientation = buildSyntheticNifti1({ dims: [4, 4, 4] });
+    const view0 = new DataView(withoutOrientation.buffer);
+    view0.setInt16(252, 0, true);
+    view0.setInt16(254, 0, true);
+    const res0 = validateAndSanitizeNifti(withoutOrientation, "nii", "strict");
+    expect(res0.metadata.qformCode).toBe(0);
+    expect(res0.metadata.sformCode).toBe(0);
+    expect(res0.metadata.hasSpatialOrientation).toBe(false);
+  });
 });

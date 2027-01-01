@@ -33,11 +33,26 @@
 - **Quick NIfTI Preview (`👁`):** Fast 3-plane (Axial, Coronal, Sagittal), optional 3D render, and 4D volume preview powered by NiiVue — with direct **Open folder** and **Download as `.nii.gz`** actions.
 - **English & Turkish** interface with Light, Dark, and System themes.
 
+## volBrain & Neuroimaging Pipeline Compatibility
+
+EasyNIfTI is designed so comparative neuroimaging studies can produce ready-to-upload `.nii.gz` files for pipelines such as **HippoFast**, **volBrain**, **FreeSurfer**, **FSL**, and **ITK-SNAP** in one offline step — without chaining separate anonymizers, CLI tools, or external viewers.
+
+| volBrain Requirement | EasyNIfTI Behavior | Status |
+| :--- | :--- | :---: |
+| **Compressed `.nii.gz` format** (raw DICOM, `.nii`, and `.hdr/.img` are not accepted) | Outputs standard RFC 1952 `.nii.gz` by default (plus one-click **Download as `.nii.gz`** when `.nii` is selected) | ✅ Compatible |
+| **Official `dcm2niix` conversion engine** | Powered directly by pinned `@niivue/dcm2niix` WASM (`-z n -b n -x n`) | ✅ Same engine |
+| **Intact spatial headers (`qform` / `sform` / `pixdim`)** for MNI registration & hemisphere orientation | Strips only identifying text fields & NIfTI extensions; preserves `dim`, `pixdim`, `scl_slope`, `scl_inter`, `qform`, `sform`, and voxel payload untouched, and warns if `qform/sform = 0` | ✅ Preserved & verified |
+| **Unprocessed, uncropped 3D brain FOV** | Explicitly disables 3D cropping (`-x n`); built-in 3-plane viewer lets you verify full-brain coverage before upload | ✅ Verified |
+| **No patient name in folder/file names & no PHI leakage** | Never uses source directory or patient names (`SUB-001_MR_T1_3D_Brain_F_Age035_S007.nii.gz`); exports zero BIDS JSON sidecars and strips NIfTI header timestamps/text | ✅ Clean output |
+| **Age & Sex for normative bounds** | Optional `Sex` and age-at-acquisition `Age` tokens (birth date never exported) are visible in filenames by default for easy entry into normative forms, and can be toggled off in one click | ✅ Research-ready |
+
+<sub><em>Sources: [volBrain Tutorial](https://volbrain.net/tutorial) · [volBrain FAQ](https://volbrain.net/faq)</em></sub>
+
 ## Download & Install
 
 Pre-built installers for **macOS (Apple Silicon & Intel)** and **Windows (x64)** are published on [GitHub Releases](https://github.com/gnosticaAI/easynifti/releases?source=EasyNIfTI).
 
-> **Note on unsigned v1.0.0 builds:** Initial community builds are unsigned.
+> **Note on unsigned community builds:** Initial community builds are unsigned.
 > - **macOS:** If Gatekeeper blocks first launch, right-click `EasyNIfTI.app` → **Open**, or run `xattr -cr /Applications/EasyNIfTI.app`.
 > - **Windows:** If SmartScreen prompts, choose **More info → Run anyway**.
 
@@ -67,7 +82,7 @@ CI=true bun run tauri:build -- --bundles dmg
 
 ## License & Credits
 
-Licensed under **Apache-2.0** (see [LICENSE](./LICENSE)). Built with `@niivue/dcm2niix`, `@niivue/niivue`, `dicom-parser`, `Tauri 2`, `React 19`, `Tailwind CSS`, and `shadcn/ui`. See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+Licensed under **Apache-2.0** (see [LICENSE](./LICENSE)). Built with `@niivue/dcm2niix`, `@niivue/niivue`, `dicom-parser`, `Tauri 2`, `React 19`, `Tailwind CSS`, and `shadcn/ui`. See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) and [CHANGELOG.md](./CHANGELOG.md).
 
 ---
 

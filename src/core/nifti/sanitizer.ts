@@ -137,6 +137,8 @@ export function validateAndSanitizeNifti(
       pixdim.push(view.getFloat64(104 + i * 8, littleEndian));
     }
     const voxOffset = Number(view.getBigInt64(168, littleEndian));
+    const qformCode = view.getInt32(344, littleEndian);
+    const sformCode = view.getInt32(348, littleEndian);
     const expectedMinBytes = voxOffset + Math.ceil((voxelCount * bitpix) / 8);
     if (raw.length < expectedMinBytes) {
       throw new Error("NIfTI-2 voxel payload is incomplete.");
@@ -170,6 +172,9 @@ export function validateAndSanitizeNifti(
         pixdim,
         datatype,
         bitpix,
+        qformCode,
+        sformCode,
+        hasSpatialOrientation: qformCode > 0 || sformCode > 0,
         is4D: dims.length >= 4 && (dims[3] ?? 1) > 1,
         volumeCount: dims.length >= 4 ? (dims[3] ?? 1) : 1,
         compressed: targetFormat === "nii.gz",
@@ -188,6 +193,8 @@ export function validateAndSanitizeNifti(
   const ndim = view.getInt16(40, littleEndian);
   const datatype = view.getInt16(70, littleEndian);
   const bitpix = view.getInt16(72, littleEndian);
+  const qformCode = view.getInt16(252, littleEndian);
+  const sformCode = view.getInt16(254, littleEndian);
   const voxOffset = Math.max(
     NIFTI1_EXT_HEADER_SIZE,
     Math.floor(view.getFloat32(108, littleEndian)),
@@ -256,6 +263,9 @@ export function validateAndSanitizeNifti(
       pixdim,
       datatype,
       bitpix,
+      qformCode,
+      sformCode,
+      hasSpatialOrientation: qformCode > 0 || sformCode > 0,
       is4D: dims.length >= 4 && (dims[3] ?? 1) > 1,
       volumeCount: dims.length >= 4 ? (dims[3] ?? 1) : 1,
       compressed: targetFormat === "nii.gz",

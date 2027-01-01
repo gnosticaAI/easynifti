@@ -54,6 +54,7 @@ function describeExitCode(code: number): string {
 /**
  * Browser/WebView WASM implementation backed by pinned @niivue/dcm2niix.
  * - Passes `-b n` so no BIDS JSON sidecar is ever emitted.
+ * - Passes `-x n` so 3D volumes are never cropped (preserving full-brain FOV for pipelines like volBrain).
  * - Passes `-z n` so we validate & sanitize the raw NIfTI header in-place
  *   and compress once with fflate when `.nii.gz` is selected.
  */
@@ -75,7 +76,7 @@ export class Dcm2niixWasmEngine implements ConversionEngine {
     }
 
     const result = await convert(files, {
-      args: ["-z", "n", "-b", "n", "-f", "volume"],
+      args: ["-z", "n", "-b", "n", "-x", "n", "-f", "volume"],
       signal: options.signal,
       timeoutMs: 10 * 60 * 1000,
       onProgress: options.onProgress,

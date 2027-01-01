@@ -352,6 +352,13 @@ export function NiftiViewerModal() {
             )}
           </div>
 
+          {meta && !meta.hasSpatialOrientation && (
+            <div className="flex items-start gap-2 rounded-2xl border border-[var(--status-warning)]/35 bg-[var(--status-warning-bg)] px-3.5 py-2.5 text-xs font-medium text-[var(--status-warning)]">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{t("warnings.missingSpatialOrientation")}</span>
+            </div>
+          )}
+
           {/* WebGL Canvas Container */}
           <div className="relative h-[54vh] min-h-[360px] w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#0f1717]">
             {viewerError ? (

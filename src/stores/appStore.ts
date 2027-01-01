@@ -57,6 +57,8 @@ export interface HeaderToastState {
   summary: BatchSummary;
 }
 
+export type LegalDocTab = "privacy" | "security" | "license";
+
 const MAX_ERROR_LOGS = 10;
 
 interface ScanProgress {
@@ -89,6 +91,7 @@ interface AppState {
   settingsOpen: boolean;
   helpOpen: boolean;
   privacyDialogOpen: boolean;
+  legalDocTab: LegalDocTab | null;
   metadataSeriesId: string | null;
   previewSeriesId: string | null;
   previewArtifactId: string | null;
@@ -129,6 +132,7 @@ interface AppState {
   setSettingsOpen: (open: boolean) => void;
   setHelpOpen: (open: boolean) => void;
   setPrivacyDialogOpen: (open: boolean) => void;
+  openLegalDoc: (tab: LegalDocTab | null) => void;
   openMetadataInspector: (seriesId: string | null) => void;
   openPreview: (seriesId: string, artifactId?: string) => void;
   closePreview: () => void;
@@ -293,6 +297,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   settingsOpen: false,
   helpOpen: false,
   privacyDialogOpen: false,
+  legalDocTab: null,
   metadataSeriesId: null,
   previewSeriesId: null,
   previewArtifactId: null,
@@ -675,6 +680,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   setSettingsOpen: (open) => set({ settingsOpen: open }),
   setHelpOpen: (open) => set({ helpOpen: open }),
   setPrivacyDialogOpen: (open) => set({ privacyDialogOpen: open }),
+  openLegalDoc: (tab) => set({ legalDocTab: tab }),
   openMetadataInspector: (seriesId) => set({ metadataSeriesId: seriesId }),
   openPreview: (seriesId, artifactId) => {
     const found = get().series.find((s) => s.id === seriesId);

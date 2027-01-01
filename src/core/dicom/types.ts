@@ -114,6 +114,9 @@ export interface NiftiMetadataSummary {
   pixdim: number[];
   datatype: number;
   bitpix: number;
+  qformCode: number;
+  sformCode: number;
+  hasSpatialOrientation: boolean;
   is4D: boolean;
   volumeCount: number;
   compressed: boolean;

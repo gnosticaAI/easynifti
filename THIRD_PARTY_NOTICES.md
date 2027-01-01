@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-Gnostica DICOM Converter incorporates the following open-source software components:
+**EasyNIfTI** incorporates the following open-source software components:
 
 | Component | Purpose | License | Source |
 | --- | --- | --- | --- |
@@ -12,6 +12,7 @@ Gnostica DICOM Converter incorporates the following open-source software compone
 | `React` / `React DOM` | Desktop UI rendering | MIT | https://react.dev |
 | `Vite` | Frontend bundler | MIT | https://vite.dev |
 | `Tailwind CSS` | Utility CSS framework | MIT | https://tailwindcss.com |
+| `Radix UI` & `shadcn/ui` | Accessible UI primitives & components | MIT | https://ui.shadcn.com |
 | `Zustand` | Session state management | MIT | https://github.com/pmndrs/zustand |
 | `i18next` / `react-i18next` | English and Turkish localization | MIT | https://www.i18next.com |
 | `lucide-react` | Interface icons | ISC | https://lucide.dev |

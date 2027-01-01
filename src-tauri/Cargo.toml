@@ -1,6 +1,6 @@
 [package]
 name = "easynifti"
-version = "1.0.0"
+version = "1.0.1"
 description = "Gnostica DICOM Converter — Offline DICOM to NIfTI desktop converter"
 authors = ["Gnostica AI <info@gnostica.ai>"]
 license = "Apache-2.0"

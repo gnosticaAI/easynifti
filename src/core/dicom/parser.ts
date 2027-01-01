@@ -276,6 +276,64 @@ export type ParseDicomFileResult =
   | { ok: true; summary: ParsedDicomSummary }
   | { ok: false; reason: "not_dicom" | "corrupt" };
 
+function parseDicomDateYmd(raw: string): { y: number; m: number; d: number } | null {
+  const m = /^(\d{4})(\d{2})(\d{2})$/.exec(raw.trim());
+  if (!m?.[1] || !m[2] || !m[3]) return null;
+  const y = Number.parseInt(m[1], 10);
+  const mo = Number.parseInt(m[2], 10);
+  const d = Number.parseInt(m[3], 10);
+  if (y < 1850 || y > 2200 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  const check = new Date(Date.UTC(y, mo - 1, d));
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) {
+    return null;
+  }
+  return { y, m: mo, d };
+}
+
+/**
+ * Deterministically derives age at acquisition date (in DICOM AS format: nnnY/nnnM/nnnD)
+ * when PatientAge (0010,1010) is absent but both PatientBirthDate and AcquisitionDate/StudyDate
+ * are explicitly present. Never exports birth dates and never estimates missing data.
+ */
+export function deriveAgeAtAcquisition(
+  patientAgeTag: string,
+  birthDateTag: string,
+  acquisitionDateTag: string,
+  studyDateTag: string,
+): string {
+  const direct = patientAgeTag.trim().toUpperCase();
+  if (/^\d{1,3}[DWMY]$/.test(direct)) {
+    return direct;
+  }
+
+  const birth = parseDicomDateYmd(birthDateTag);
+  const ref = parseDicomDateYmd(acquisitionDateTag) ?? parseDicomDateYmd(studyDateTag);
+  if (!birth || !ref) return "";
+
+  const birthMs = Date.UTC(birth.y, birth.m - 1, birth.d);
+  const refMs = Date.UTC(ref.y, ref.m - 1, ref.d);
+  if (refMs < birthMs) return "";
+
+  let years = ref.y - birth.y;
+  if (ref.m < birth.m || (ref.m === birth.m && ref.d < birth.d)) {
+    years -= 1;
+  }
+  if (years >= 1) {
+    return `${String(Math.min(999, years)).padStart(3, "0")}Y`;
+  }
+
+  let months = (ref.y - birth.y) * 12 + (ref.m - birth.m);
+  if (ref.d < birth.d) {
+    months -= 1;
+  }
+  if (months >= 1) {
+    return `${String(Math.min(999, months)).padStart(3, "0")}M`;
+  }
+
+  const days = Math.floor((refMs - birthMs) / 86_400_000);
+  return `${String(Math.min(999, days)).padStart(3, "0")}D`;
+}
+
 export function parseDicomFile(
   file: SourceFileDescriptor,
   bytes: Uint8Array,
@@ -338,6 +396,13 @@ export function parseDicomFile(
   const rawSex = readSafeString(dataSet, "x00100040").toUpperCase();
   const patientSex = rawSex === "M" || rawSex === "F" || rawSex === "O" ? rawSex : "";
 
+  const patientAge = deriveAgeAtAcquisition(
+    readSafeString(dataSet, "x00101010"),
+    readSafeString(dataSet, "x00100030"),
+    readSafeString(dataSet, "x00080022"),
+    readSafeString(dataSet, "x00080020"),
+  );
+
   const patientIdKey = readSafeString(dataSet, "x00100020").trim();
   const explicitTransfer = EXPLICIT_TS_UIDS.has(transferSyntaxUid);
   void explicitTransfer;
@@ -355,7 +420,7 @@ export function parseDicomFile(
       seriesNumber: readSafeNumber(dataSet, "x00200011"),
       patientIdKey,
       patientSex,
-      patientAge: readSafeString(dataSet, "x00101010").toUpperCase(),
+      patientAge,
       modality: modality || "OT",
       seriesDescription: readSafeString(dataSet, "x0008103e"),
       protocolName: readSafeString(dataSet, "x00181030"),
